@@ -238,8 +238,8 @@ const DIFFICULTIES = {
     bossMaxHp: 60,
     fireIntervalMultiplier: 1.45,
     bulletSpeedMultiplier: 0.7,
-    homingTurnRate: 0.02,
-    desc: 'とてもかんたん | 自機HP: 50 / 攻撃CD: 1.0秒 / 撃破: 30発'
+    homingTurnRate: 0,
+    desc: 'とてもかんたん | 自機HP: 50 / 攻撃CD: 1.0秒 / 撃破: 30発 / 追尾なし'
   },
   easy: {
     label: 'EASY',
@@ -593,7 +593,7 @@ class BossBullet {
 
   update() {
     const diffConfig = getDifficulty();
-    if (this.homing && player) {
+    if (this.homing && diffConfig.homingTurnRate > 0 && player) {
       const targetAngle = Math.atan2(player.y - this.y, player.x - this.x);
       let diff = targetAngle - this.angle;
 
