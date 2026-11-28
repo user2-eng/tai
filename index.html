@@ -25,6 +25,7 @@
           </div>
         </div>
       </div>
+      <div id="hud-difficulty" class="hud-panel hud-difficulty">NORMAL</div>
       <div class="hud-panel" style="text-align: right;">
         <div>BOSS HP</div>
         <div class="hp-bar-container">
@@ -52,6 +53,17 @@
         <p><strong>【アイテム効果】</strong></p>
         <p><span style="color: var(--color-item-speed);">⚡ 緑の稲妻</span>: 移動＆敵の弾速が 3 倍に上昇 (16秒)</p>
       </div>
+      <div class="difficulty-section">
+        <div class="difficulty-label">DIFFICULTY</div>
+        <div id="difficulty-buttons" class="difficulty-buttons">
+          <button type="button" class="diff-btn" data-difficulty="very_easy">VERY EASY</button>
+          <button type="button" class="diff-btn" data-difficulty="easy">EASY</button>
+          <button type="button" class="diff-btn active" data-difficulty="normal">NORMAL</button>
+          <button type="button" class="diff-btn" data-difficulty="hard">HARD</button>
+          <button type="button" class="diff-btn" data-difficulty="very_hard">VERY HARD</button>
+        </div>
+        <div id="difficulty-desc" class="difficulty-desc"></div>
+      </div>
       <button id="btn-start" class="btn">BATTLE START</button>
     </div>
 
@@ -62,7 +74,10 @@
         <p>ソウルが砕け散ってしまった...</p>
         <p>もう一度挑戦しますか？</p>
       </div>
-      <button id="btn-restart" class="btn">RETRY</button>
+      <div class="btn-group">
+        <button id="btn-restart" class="btn">RETRY</button>
+        <button id="btn-title-gameover" class="btn btn-secondary">DIFFICULTY</button>
+      </div>
     </div>
 
     <!-- 3. Victory Screen -->
@@ -72,7 +87,10 @@
         <p>見事に強敵を撃破した！</p>
         <p>あなたの決意が未来を切り開いた。</p>
       </div>
-      <button id="btn-restart-victory" class="btn">PLAY AGAIN</button>
+      <div class="btn-group">
+        <button id="btn-restart-victory" class="btn">PLAY AGAIN</button>
+        <button id="btn-title-victory" class="btn btn-secondary">DIFFICULTY</button>
+      </div>
     </div>
   </div>
 

@@ -228,6 +228,70 @@ const STATE_GAMEOVER = 'gameover';
 const STATE_VICTORY = 'victory';
 let gameState = STATE_START;
 
+// Difficulty Presets (normal = middle difficulty)
+const DIFFICULTIES = {
+  very_easy: {
+    label: 'VERY EASY',
+    color: '#00fe9b',
+    playerMaxHp: 50,
+    shootCooldown: 1000,
+    bossMaxHp: 60,
+    fireIntervalMultiplier: 1.45,
+    bulletSpeedMultiplier: 0.7,
+    homingTurnRate: 0.02,
+    desc: 'とてもかんたん | 自機HP: 50 / 攻撃CD: 1.0秒 / 撃破: 30発'
+  },
+  easy: {
+    label: 'EASY',
+    color: '#05d9e8',
+    playerMaxHp: 40,
+    shootCooldown: 1500,
+    bossMaxHp: 80,
+    fireIntervalMultiplier: 1.2,
+    bulletSpeedMultiplier: 0.85,
+    homingTurnRate: 0.03,
+    desc: 'かんたん | 自機HP: 40 / 攻撃CD: 1.5秒 / 撃破: 40発'
+  },
+  normal: {
+    label: 'NORMAL',
+    color: '#ffffff',
+    playerMaxHp: 30,
+    shootCooldown: 2000,
+    bossMaxHp: 100,
+    fireIntervalMultiplier: 1.0,
+    bulletSpeedMultiplier: 1.0,
+    homingTurnRate: 0.04,
+    desc: 'ふつう（標準） | 自機HP: 30 / 攻撃CD: 2.0秒 / 撃破: 50発'
+  },
+  hard: {
+    label: 'HARD',
+    color: '#ff851b',
+    playerMaxHp: 30,
+    shootCooldown: 2300,
+    bossMaxHp: 130,
+    fireIntervalMultiplier: 0.82,
+    bulletSpeedMultiplier: 1.18,
+    homingTurnRate: 0.05,
+    desc: 'むずかしい | 自機HP: 30 / 攻撃CD: 2.3秒 / 撃破: 65発'
+  },
+  very_hard: {
+    label: 'VERY HARD',
+    color: '#ff2a6d',
+    playerMaxHp: 20,
+    shootCooldown: 2600,
+    bossMaxHp: 160,
+    fireIntervalMultiplier: 0.68,
+    bulletSpeedMultiplier: 1.35,
+    homingTurnRate: 0.06,
+    desc: 'げきむず | 自機HP: 20 / 攻撃CD: 2.6秒 / 撃破: 80発'
+  }
+};
+
+let currentDifficultyKey = 'normal';
+function getDifficulty() {
+  return DIFFICULTIES[currentDifficultyKey];
+}
+
 // Speed Boost State
 let speedBoostActive = false;
 let speedBoostTimer = 0;
@@ -247,14 +311,15 @@ function getSpeedMultiplier() {
 
 class Player {
   constructor() {
+    const diff = getDifficulty();
     this.x = WIDTH / 2;
     this.y = HEIGHT - 100;
     this.size = 14; // Heart bounding size
     this.baseSpeed = 7.0;
-    this.hp = 30;
-    this.maxHp = 30;
+    this.hp = diff.playerMaxHp;
+    this.maxHp = diff.playerMaxHp;
     this.lastShot = 0;
-    this.shootCooldown = 2000; // 2 seconds
+    this.shootCooldown = diff.shootCooldown;
   }
 
   update(dt) {
@@ -332,11 +397,12 @@ class Player {
 
 class Boss {
   constructor() {
+    const diff = getDifficulty();
     this.x = WIDTH / 2;
     this.y = 100;
     this.radius = 45;
-    this.hp = 100;
-    this.maxHp = 100;
+    this.hp = diff.bossMaxHp;
+    this.maxHp = diff.bossMaxHp;
     this.shootTimer = 0;
     this.patternTimer = 0;
     this.patternIndex = 0;
@@ -355,19 +421,20 @@ class Boss {
     this.patternTimer += dt;
     // Periodically switch basic target patterns based on HP thresholds
     const hpPercent = this.hp / this.maxHp;
+    const fireMult = getDifficulty().fireIntervalMultiplier;
     
-    let fireInterval = 250;
+    let fireInterval = 250 * fireMult;
     if (hpPercent > 0.7) {
       // Phase 1: 5-bullet spread pattern
-      fireInterval = 250;
+      fireInterval = 250 * fireMult;
       this.shootPattern1(dt, fireInterval);
     } else if (hpPercent > 0.3) {
       // Phase 2: Quad streams & targeted spread
-      fireInterval = 150;
+      fireInterval = 150 * fireMult;
       this.shootPattern2(dt, fireInterval);
     } else {
       // Phase 3: Intense hex spirals & ring bursts
-      fireInterval = 90;
+      fireInterval = 90 * fireMult;
       this.shootPattern3(dt, fireInterval);
     }
   }
@@ -525,6 +592,7 @@ class BossBullet {
   }
 
   update() {
+    const diffConfig = getDifficulty();
     if (this.homing && player) {
       const targetAngle = Math.atan2(player.y - this.y, player.x - this.x);
       let diff = targetAngle - this.angle;
@@ -534,7 +602,7 @@ class BossBullet {
       while (diff > Math.PI) diff -= Math.PI * 2;
 
       // Homing steering turn rate
-      const turnRate = 0.04 * getSpeedMultiplier();
+      const turnRate = diffConfig.homingTurnRate * getSpeedMultiplier();
       if (Math.abs(diff) < turnRate) {
         this.angle = targetAngle;
       } else {
@@ -542,7 +610,7 @@ class BossBullet {
       }
     }
 
-    const currentSpeed = this.speed * getSpeedMultiplier();
+    const currentSpeed = this.speed * diffConfig.bulletSpeedMultiplier * getSpeedMultiplier();
     this.x += Math.cos(this.angle) * currentSpeed;
     this.y += Math.sin(this.angle) * currentSpeed;
   }
@@ -738,9 +806,13 @@ function startGame() {
   itemSpawnTimer = 0;
 
   // Set initial HUD displays
+  const diff = getDifficulty();
   document.getElementById('player-hp-fill').style.width = '100%';
   document.getElementById('boss-hp-fill').style.width = '100%';
   document.getElementById('badge-speed').classList.add('hidden');
+  const hudDiff = document.getElementById('hud-difficulty');
+  hudDiff.innerText = diff.label;
+  hudDiff.style.color = diff.color;
 
   // Hide/Show screens
   document.getElementById('overlay-start').classList.add('hidden');
@@ -748,6 +820,13 @@ function startGame() {
   document.getElementById('overlay-victory').classList.add('hidden');
 
   requestAnimationFrame(gameLoop);
+}
+
+function showStartScreen() {
+  gameState = STATE_START;
+  document.getElementById('overlay-gameover').classList.add('hidden');
+  document.getElementById('overlay-victory').classList.add('hidden');
+  document.getElementById('overlay-start').classList.remove('hidden');
 }
 
 function gameOver() {
@@ -762,10 +841,33 @@ function victory() {
   document.getElementById('overlay-victory').classList.remove('hidden');
 }
 
+// Difficulty Selection UI
+const diffButtons = document.querySelectorAll('.diff-btn');
+const diffDescEl = document.getElementById('difficulty-desc');
+
+function selectDifficulty(key) {
+  if (!DIFFICULTIES[key]) return;
+  currentDifficultyKey = key;
+  diffButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.difficulty === key);
+  });
+  diffDescEl.innerText = DIFFICULTIES[key].desc;
+}
+
+diffButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    selectDifficulty(btn.dataset.difficulty);
+  });
+});
+
+selectDifficulty(currentDifficultyKey);
+
 // Event Listeners for UI buttons
 document.getElementById('btn-start').addEventListener('click', startGame);
 document.getElementById('btn-restart').addEventListener('click', startGame);
 document.getElementById('btn-restart-victory').addEventListener('click', startGame);
+document.getElementById('btn-title-gameover').addEventListener('click', showStartScreen);
+document.getElementById('btn-title-victory').addEventListener('click', showStartScreen);
 
 const muteBtn = document.getElementById('sound-toggle');
 muteBtn.addEventListener('click', () => {
