@@ -620,8 +620,8 @@ class BossBullet {
   draw() {
     ctx.save();
     ctx.shadowBlur = 8;
-    ctx.shadowColor = '#ff2a6d';
-    ctx.fillStyle = '#ff2a6d';
+    ctx.shadowColor = '#00fe9b';
+    ctx.fillStyle = '#00fe9b';
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.fill();
