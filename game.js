@@ -428,7 +428,7 @@ class Boss {
       
       for (let i = -2; i <= 2; i++) {
         const spreadAngle = angleToPlayer + (i * 0.15);
-        bossBullets.push(new BossBullet(this.x, this.y, spreadAngle, 4));
+        bossBullets.push(new BossBullet(this.x, this.y, spreadAngle, 4, true));
       }
     }
   }
@@ -515,16 +515,17 @@ class PlayerBullet {
 }
 
 class BossBullet {
-  constructor(x, y, angle, speed) {
+  constructor(x, y, angle, speed, homing = false) {
     this.x = x;
     this.y = y;
     this.angle = angle;
     this.speed = speed;
+    this.homing = homing;
     this.radius = 6;
   }
 
   update() {
-    if (player) {
+    if (this.homing && player) {
       const targetAngle = Math.atan2(player.y - this.y, player.x - this.x);
       let diff = targetAngle - this.angle;
 
