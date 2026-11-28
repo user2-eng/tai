@@ -233,14 +233,14 @@ const DIFFICULTIES = {
   very_easy: {
     label: 'VERY EASY',
     color: '#00fe9b',
-    playerMaxHp: 50,
+    playerMaxHp: 75,
     shootCooldown: 200,
     bossMaxHp: 60,
     fireIntervalMultiplier: 1.45,
     bulletSpeedMultiplier: 0.7,
     homingTurnRate: 0,
     healItemType: 3, // full heal
-    desc: 'とてもかんたん | 自機HP: 50 / 攻撃CD: 0.2秒 / 撃破: 30発 / 追尾なし'
+    desc: 'とてもかんたん | 自機HP: 75 / 攻撃CD: 0.2秒 / 撃破: 30発 / 追尾なし'
   },
   easy: {
     label: 'EASY',
