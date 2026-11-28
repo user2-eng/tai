@@ -335,8 +335,8 @@ class Boss {
     this.x = WIDTH / 2;
     this.y = 100;
     this.radius = 45;
-    this.hp = 500;
-    this.maxHp = 500;
+    this.hp = 100;
+    this.maxHp = 100;
     this.shootTimer = 0;
     this.patternTimer = 0;
     this.patternIndex = 0;
@@ -533,7 +533,7 @@ class BossBullet {
       while (diff > Math.PI) diff -= Math.PI * 2;
 
       // Homing steering turn rate
-      const turnRate = 0.025;
+      const turnRate = 0.04 * getSpeedMultiplier();
       if (Math.abs(diff) < turnRate) {
         this.angle = targetAngle;
       } else {
@@ -674,7 +674,7 @@ function checkCollisions() {
 // Clean off-screen objects
 function cleanupEntities() {
   playerBullets = playerBullets.filter(b => b.y > -10);
-  bossBullets = bossBullets.filter(b => b.y < HEIGHT + 10 && b.x > -10 && b.x < WIDTH + 10);
+  bossBullets = bossBullets.filter(b => b.y > -20 && b.y < HEIGHT + 10 && b.x > -10 && b.x < WIDTH + 10);
   items = items.filter(item => item.y < HEIGHT + 20);
 }
 
