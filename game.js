@@ -234,12 +234,13 @@ const DIFFICULTIES = {
     label: 'VERY EASY',
     color: '#00fe9b',
     playerMaxHp: 50,
-    shootCooldown: 1000,
+    shootCooldown: 0,
     bossMaxHp: 60,
     fireIntervalMultiplier: 1.45,
     bulletSpeedMultiplier: 0.7,
     homingTurnRate: 0,
-    desc: 'とてもかんたん | 自機HP: 50 / 攻撃CD: 1.0秒 / 撃破: 30発 / 追尾なし'
+    healItemType: 3, // full heal
+    desc: 'とてもかんたん | 自機HP: 50 / 攻撃CD: なし / 撃破: 30発 / 追尾なし'
   },
   easy: {
     label: 'EASY',
@@ -250,6 +251,7 @@ const DIFFICULTIES = {
     fireIntervalMultiplier: 1.2,
     bulletSpeedMultiplier: 0.85,
     homingTurnRate: 0.03,
+    healItemType: 2, // 20% heal
     desc: 'かんたん | 自機HP: 40 / 攻撃CD: 1.5秒 / 撃破: 40発'
   },
   normal: {
@@ -627,7 +629,7 @@ class BossBullet {
   }
 }
 
-// Items: 1 = Speed Up
+// Items: 1 = Speed Up, 2 = HP 20% heal, 3 = HP full heal
 class Item {
   constructor(x, y, type = 1) {
     this.x = x;
@@ -648,19 +650,42 @@ class Item {
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
 
-    // Speed Up - Lightning Bolt shape in green
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = '#00fe9b';
-    ctx.fillStyle = '#00fe9b';
-    ctx.beginPath();
-    ctx.moveTo(0, -10);
-    ctx.lineTo(6, -2);
-    ctx.lineTo(1, -2);
-    ctx.lineTo(4, 10);
-    ctx.lineTo(-6, 2);
-    ctx.lineTo(-1, 2);
-    ctx.closePath();
-    ctx.fill();
+    if (this.type === 1) {
+      // Speed Up - Lightning Bolt shape in green
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#00fe9b';
+      ctx.fillStyle = '#00fe9b';
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(6, -2);
+      ctx.lineTo(1, -2);
+      ctx.lineTo(4, 10);
+      ctx.lineTo(-6, 2);
+      ctx.lineTo(-1, 2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (this.type === 2) {
+      // HP 20% heal - Orange small heart
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#ff851b';
+      ctx.fillStyle = '#ff851b';
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.bezierCurveTo(3, -9, 8, -7, 8, -2);
+      ctx.bezierCurveTo(8, 2, 3, 6, 0, 9);
+      ctx.bezierCurveTo(-3, 6, -8, 2, -8, -2);
+      ctx.bezierCurveTo(-8, -7, -3, -9, 0, -4);
+      ctx.fill();
+    } else if (this.type === 3) {
+      // Full heal - White cross (plus sign)
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      const arm = 4;
+      const len = 10;
+      ctx.fillRect(-arm, -len, arm * 2, len * 2);
+      ctx.fillRect(-len, -arm, len * 2, arm * 2);
+    }
 
     ctx.restore();
   }
@@ -678,9 +703,16 @@ function updateSpawners(dt) {
     // Random position at top-ish part of screen
     const rx = Math.random() * (WIDTH - 100) + 50;
     const ry = -20;
-    
+
     // Always spawn Speed Up item
     items.push(new Item(rx, ry, 1));
+
+    // Additionally spawn difficulty-specific heal items
+    const diff = getDifficulty();
+    if (diff.healItemType) {
+      const rx2 = Math.random() * (WIDTH - 100) + 50;
+      items.push(new Item(rx2, ry, diff.healItemType));
+    }
   }
 
   // Update speed boost active timers
@@ -730,11 +762,22 @@ function checkCollisions() {
     const dist = Math.sqrt(dx * dx + dy * dy);
 
     if (dist < item.radius + player.size) {
-      // Speed boost
-      speedBoostActive = true;
-      speedBoostTimer = SPEED_BOOST_DURATION;
-      document.getElementById('badge-speed').classList.remove('hidden');
-      audio.playSpeedUp();
+      if (item.type === 1) {
+        // Speed boost
+        speedBoostActive = true;
+        speedBoostTimer = SPEED_BOOST_DURATION;
+        document.getElementById('badge-speed').classList.remove('hidden');
+        audio.playSpeedUp();
+      } else if (item.type === 2) {
+        // HP 20% heal
+        const healAmount = Math.floor(player.maxHp * 0.2);
+        player.hp = Math.min(player.maxHp, player.hp + healAmount);
+        document.getElementById('player-hp-fill').style.width = `${(player.hp / player.maxHp) * 100}%`;
+        audio.playHeal();
+      } else if (item.type === 3) {
+        // Full HP heal
+        player.heal();
+      }
       items.splice(i, 1);
     }
   }
